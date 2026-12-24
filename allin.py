@@ -1,22 +1,51 @@
+import json
+from pathlib import Path
 #Changed to a running count, so numpy not really necessary.
 
+MEMORY_FILE = Path("prediction_memory.json")
+
+def load_memory():
+    try:
+        with MEMORY_FILE.open("r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+memory = load_memory()
+
 commandarray = []
-transitions = {} #dictionary will store command & subsequents
-command_counts = {}
-previous = None #tempvar to store the previous command & handle the initial cmd
-baseline_guess = None
-transition_guess = None
-baseline_attempts = 0
-baseline_hits = 0
-transition_attempts = 0
-transition_hits = 0
+command_counts = memory.get("command_counts", {})
+transitions = memory.get("transitions", {})
+baseline_attempts = memory.get("baseline_attempts", 0)
+baseline_hits = memory.get("baseline_hits", 0)
+transition_attempts = memory.get("transition_attempts", 0)
+transition_hits = memory.get("transition_hits", 0)
+
+previous = memory.get("previous")
+baseline_guess = memory.get("baseline_guess")
+transition_guess = memory.get("transition_guess")
+
+def save_memory():
+    memory_data = {
+        "command_counts": command_counts,
+        "transitions": transitions,
+        "baseline_attempts": baseline_attempts,
+        "baseline_hits": baseline_hits,
+        "transition_attempts": transition_attempts,
+        "transition_hits": transition_hits,
+        "previous": previous,
+        "baseline_guess": baseline_guess,
+        "transition_guess": transition_guess
+    }
+    with MEMORY_FILE.open("w", encoding="utf-8") as file:
+        json.dump(memory_data, file, indent=4)
 
 while True:
-    cmd = input("Enter a command, or 'quit' to quit: ").strip().lower()
+    cmd = input("Enter a command, or 'quit' to quit: ").strip().lower().capitalize()
     if not cmd:
         continue #ignores empty input lel
 
-    if cmd == "quit": 
+    if cmd == "Quit": 
         print(commandarray)
         print('')
         
@@ -79,6 +108,8 @@ while True:
             key=lambda item: (-item[1], item[0])
         )
         transition_guess = transition_ranked[0][0] if transition_ranked else None
+
+        save_memory()
 
         if next_commands:
             total = sum(next_commands.values())
