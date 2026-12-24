@@ -13,7 +13,7 @@ def load_memory():
 
 memory = load_memory()
 
-commandarray = []
+commandarray = memory.get("commandarray", [])
 command_counts = memory.get("command_counts", {})
 transitions = memory.get("transitions", {})
 baseline_attempts = memory.get("baseline_attempts", 0)
@@ -21,21 +21,20 @@ baseline_hits = memory.get("baseline_hits", 0)
 transition_attempts = memory.get("transition_attempts", 0)
 transition_hits = memory.get("transition_hits", 0)
 
-previous = memory.get("previous")
+previous = None
 baseline_guess = memory.get("baseline_guess")
-transition_guess = memory.get("transition_guess")
+transition_guess = None
 
 def save_memory():
     memory_data = {
+        "commandarray": commandarray,
         "command_counts": command_counts,
         "transitions": transitions,
         "baseline_attempts": baseline_attempts,
         "baseline_hits": baseline_hits,
         "transition_attempts": transition_attempts,
         "transition_hits": transition_hits,
-        "previous": previous,
-        "baseline_guess": baseline_guess,
-        "transition_guess": transition_guess
+        "baseline_guess": baseline_guess
     }
     with MEMORY_FILE.open("w", encoding="utf-8") as file:
         json.dump(memory_data, file, indent=4)
